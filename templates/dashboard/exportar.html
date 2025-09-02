@@ -1,0 +1,158 @@
+{% extends "base.html" %} {% block title %}Exportar - Dashboard AluMusic{% endblock %} {% block
+content %}
+<div class="container-fluid my-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col">
+      <h1><i class="fas fa-download"></i> Exportar Dados</h1>
+    </div>
+  </div>
+
+  <!-- Opções de Exportação -->
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">
+          <h5><i class="fas fa-comments"></i> Comentários</h5>
+        </div>
+        <div class="card-body">
+          <p>Exportar comentários com filtros personalizados</p>
+
+          <form method="POST" action="/dashboard/api/exportar/comentarios">
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label class="form-label">Data Início</label>
+                <input
+                  type="date"
+                  name="data_inicio"
+                  class="form-control"
+                  value="{{ data_30_dias_atras }}"
+                />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Data Fim</label>
+                <input type="date" name="data_fim" class="form-control" value="{{ data_hoje }}" />
+              </div>
+            </div>
+
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label class="form-label">Categoria</label>
+                <select name="categoria" class="form-select">
+                  <option value="">Todas</option>
+                  <option value="ELOGIO">ELOGIO</option>
+                  <option value="CRITICA">CRÍTICA</option>
+                  <option value="SUGESTAO">SUGESTÃO</option>
+                  <option value="DUVIDA">DÚVIDA</option>
+                  <option value="SPAM">SPAM</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Formato</label>
+                <select name="formato" class="form-select">
+                  <option value="csv">CSV</option>
+                  <option value="json">JSON</option>
+                  <option value="excel">Excel</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Artista (opcional)</label>
+              <input
+                type="text"
+                name="artista"
+                class="form-control"
+                placeholder="Nome do artista"
+              />
+            </div>
+
+            <div class="mb-3">
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  name="incluir_tags"
+                  value="1"
+                  checked
+                />
+                <label class="form-check-label">Incluir tags funcionais</label>
+              </div>
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  name="apenas_processados"
+                  value="1"
+                  checked
+                />
+                <label class="form-check-label">Apenas comentários processados</label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-download"></i> Exportar Comentários
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">
+          <h5><i class="fas fa-chart-bar"></i> Relatórios</h5>
+        </div>
+        <div class="card-body">
+          <p>Exportar relatórios e análises</p>
+
+          <div class="d-grid gap-2">
+            <a href="/dashboard/api/exportar/metricas" class="btn btn-outline-primary">
+              <i class="fas fa-chart-line"></i> Métricas Gerais (JSON)
+            </a>
+
+            <a href="/dashboard/api/exportar/categorias" class="btn btn-outline-success">
+              <i class="fas fa-pie-chart"></i> Distribuição por Categoria (CSV)
+            </a>
+
+            <a href="/dashboard/api/exportar/timeline" class="btn btn-outline-info">
+              <i class="fas fa-clock"></i> Timeline de Comentários (CSV)
+            </a>
+
+            <a href="/dashboard/api/exportar/tags" class="btn btn-outline-warning">
+              <i class="fas fa-tags"></i> Tags Mais Utilizadas (CSV)
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Histórico de Exportações -->
+      <div class="card mt-4">
+        <div class="card-header">
+          <h5><i class="fas fa-history"></i> Exportações Recentes</h5>
+        </div>
+        <div class="card-body">
+          {% if exportacoes_recentes %}
+          <div class="list-group">
+            {% for exp in exportacoes_recentes %}
+            <div class="list-group-item">
+              <div class="d-flex w-100 justify-content-between">
+                <h6 class="mb-1">{{ exp.tipo }} - {{ exp.formato.upper() }}</h6>
+                <small>{{ exp.data.strftime('%d/%m/%Y %H:%M') }}</small>
+              </div>
+              <p class="mb-1">{{ exp.registros }} registros</p>
+              {% if exp.arquivo_disponivel %}
+              <small><a href="{{ exp.link_download }}">Download</a></small>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="text-muted">Nenhuma exportação realizada ainda.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

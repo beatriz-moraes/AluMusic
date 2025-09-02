@@ -1,0 +1,252 @@
+{% extends "base.html" %} {% block title %}Métricas - Dashboard AluMusic{% endblock %} {% block
+content %}
+<div class="container-fluid my-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col">
+      <div class="d-flex justify-content-between align-items-center">
+        <h1><i class="fas fa-chart-bar"></i> Métricas do Sistema</h1>
+        <div>
+          <a href="/dashboard/api/exportar/metricas" class="btn btn-outline-primary">
+            <i class="fas fa-download"></i> Exportar
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Métricas Gerais -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card bg-primary text-white">
+        <div class="card-body text-center">
+          <i class="fas fa-comments fa-2x mb-2"></i>
+          <h3>{{ metricas.total_comentarios }}</h3>
+          <p class="mb-0">Total de Comentários</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-success text-white">
+        <div class="card-body text-center">
+          <i class="fas fa-check-circle fa-2x mb-2"></i>
+          <h3>{{ metricas.total_processados }}</h3>
+          <p class="mb-0">Processados</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-info text-white">
+        <div class="card-body text-center">
+          <i class="fas fa-clock fa-2x mb-2"></i>
+          <h3>{{ metricas.comentarios_24h }}</h3>
+          <p class="mb-0">Últimas 24h</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-warning text-dark">
+        <div class="card-body text-center">
+          <i class="fas fa-star fa-2x mb-2"></i>
+          <h3>{{ "%.3f"|format(metricas.confianca_media) }}</h3>
+          <p class="mb-0">Confiança Média</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Performance da API -->
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">
+          <h5><i class="fas fa-tachometer-alt"></i> Performance da API</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-6">
+              <div class="text-center">
+                <h4 class="text-success">{{ metricas.tempo_resposta_medio }}ms</h4>
+                <p class="text-muted mb-0">Tempo Médio</p>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="text-center">
+                <h4 class="text-info">{{ metricas.requests_por_minuto }}</h4>
+                <p class="text-muted mb-0">Requests/min</p>
+              </div>
+            </div>
+          </div>
+
+          <hr />
+
+          <div class="row">
+            <div class="col-4">
+              <div class="text-center">
+                <h5 class="text-success">{{ metricas.requests_sucesso }}</h5>
+                <small class="text-muted">Sucessos</small>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="text-center">
+                <h5 class="text-warning">{{ metricas.requests_erro_4xx }}</h5>
+                <small class="text-muted">Erros 4xx</small>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="text-center">
+                <h5 class="text-danger">{{ metricas.requests_erro_5xx }}</h5>
+                <small class="text-muted">Erros 5xx</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">
+          <h5><i class="fas fa-database"></i> Status do Banco</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-6">
+              <div class="text-center">
+                <h4
+                  class="{% if metricas.db_status == 'online' %}text-success{% else %}text-danger{% endif %}"
+                >
+                  <i class="fas fa-circle"></i> {{ metricas.db_status.upper() }}
+                </h4>
+                <p class="text-muted mb-0">Status</p>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="text-center">
+                <h4 class="text-info">{{ metricas.db_conexoes_ativas }}</h4>
+                <p class="text-muted mb-0">Conexões Ativas</p>
+              </div>
+            </div>
+          </div>
+
+          <hr />
+
+          <div class="row">
+            <div class="col-6">
+              <div class="text-center">
+                <h5>{{ metricas.db_tamanho_mb }} MB</h5>
+                <small class="text-muted">Tamanho do DB</small>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="text-center">
+                <h5>{{ metricas.db_queries_por_seg }}</h5>
+                <small class="text-muted">Queries/seg</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Distribuição por Categoria -->
+  <div class="row mb-4">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header">
+          <h5><i class="fas fa-pie-chart"></i> Distribuição por Categoria</h5>
+        </div>
+        <div class="card-body">
+          <canvas id="categoriaChart" style="height: 300px"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header">
+          <h5><i class="fas fa-list"></i> Detalhes</h5>
+        </div>
+        <div class="card-body">
+          {% for categoria, dados in metricas.distribuicao_categoria.items() %}
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span
+              class="badge {% if categoria == 'ELOGIO' %}bg-success{% elif categoria == 'CRITICA' %}bg-danger{% elif categoria == 'SUGESTAO' %}bg-info{% elif categoria == 'DUVIDA' %}bg-warning text-dark{% else %}bg-secondary{% endif %} me-2"
+            >
+              {{ categoria }}
+            </span>
+            <span class="fw-bold">{{ dados.count }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Timeline de Atividade -->
+  <div class="row">
+    <div class="col">
+      <div class="card">
+        <div class="card-header">
+          <h5><i class="fas fa-chart-line"></i> Atividade nos Últimos 7 Dias</h5>
+        </div>
+        <div class="card-body">
+          <canvas id="timelineChart" style="height: 300px"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Gráfico de distribuição por categoria
+  const ctxCategoria = document.getElementById('categoriaChart').getContext('2d');
+  const categoriaChart = new Chart(ctxCategoria, {
+      type: 'doughnut',
+      data: {
+          labels: {{ metricas.distribuicao_categoria.keys() | list | tojson }},
+          datasets: [{
+              data: {{ metricas.distribuicao_categoria.values() | map(attribute='count') | list | tojson }},
+              backgroundColor: [
+                  '#00b894', // ELOGIO - verde
+                  '#e84393', // CRITICA - rosa/vermelho
+                  '#0984e3', // SUGESTAO - azul
+                  '#fdcb6e', // DUVIDA - amarelo
+                  '#636e72'  // SPAM - cinza
+              ]
+          }]
+      },
+      options: {
+          responsive: true,
+          maintainAspectRatio: false
+      }
+  });
+
+  // Gráfico de timeline
+  const ctxTimeline = document.getElementById('timelineChart').getContext('2d');
+  const timelineChart = new Chart(ctxTimeline, {
+      type: 'line',
+      data: {
+          labels: {{ metricas.timeline_datas | tojson }},
+          datasets: [{
+              label: 'Comentários',
+              data: {{ metricas.timeline_valores | tojson }},
+              borderColor: '#6c5ce7',
+              backgroundColor: 'rgba(108, 92, 231, 0.1)',
+              tension: 0.1,
+              fill: true
+          }]
+      },
+      options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+              y: {
+                  beginAtZero: true
+              }
+          }
+      }
+  });
+</script>
+{% endblock %}

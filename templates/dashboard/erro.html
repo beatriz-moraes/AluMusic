@@ -1,0 +1,43 @@
+{% extends "base.html" %} {% block title %}Erro - Dashboard AluMusic{% endblock %} {% block content
+%}
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card shadow">
+        <div class="card-body text-center py-5">
+          <i class="fas fa-exclamation-triangle fa-5x text-warning mb-4"></i>
+
+          <h1 class="h3 mb-3">Oops! Algo deu errado</h1>
+
+          {% if erro_msg %}
+          <div class="alert alert-danger" role="alert">{{ erro_msg }}</div>
+          {% else %}
+          <p class="text-muted mb-4">
+            Ocorreu um erro inesperado. Nossa equipe foi notificada e está trabalhando para resolver
+            o problema.
+          </p>
+          {% endif %} {% if erro_codigo %}
+          <p class="text-muted small">Código do erro: <code>{{ erro_codigo }}</code></p>
+          {% endif %}
+
+          <div class="mt-4">
+            <a href="/dashboard/" class="btn btn-primary me-2">
+              <i class="fas fa-home"></i> Voltar ao Dashboard
+            </a>
+
+            <button onclick="history.back()" class="btn btn-outline-secondary">
+              <i class="fas fa-arrow-left"></i> Voltar
+            </button>
+          </div>
+
+          <div class="mt-4">
+            <small class="text-muted">
+              Se o problema persistir, entre em contato com o suporte.
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

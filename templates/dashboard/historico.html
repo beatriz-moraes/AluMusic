@@ -1,0 +1,116 @@
+{% extends "base.html" %} {% block title %}Histórico - Dashboard AluMusic{% endblock %} {% block
+content %}
+<div class="container-fluid my-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col">
+      <h1><i class="fas fa-history"></i> Histórico de Processamento</h1>
+    </div>
+  </div>
+
+  <!-- Métricas Gerais -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card bg-primary text-white">
+        <div class="card-body text-center">
+          <h3>{{ total_comentarios }}</h3>
+          <p class="mb-0">Total Processados</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-success text-white">
+        <div class="card-body text-center">
+          <h3>{{ processados_hoje }}</h3>
+          <p class="mb-0">Processados Hoje</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-info text-white">
+        <div class="card-body text-center">
+          <h3>{{ taxa_sucesso }}%</h3>
+          <p class="mb-0">Taxa de Sucesso</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-warning text-dark">
+        <div class="card-body text-center">
+          <h3>{{ "%.3f"|format(confianca_media) }}</h3>
+          <p class="mb-0">Confiança Média</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Histórico por Data -->
+  <div class="row">
+    <div class="col">
+      <div class="card">
+        <div class="card-header">
+          <h5><i class="fas fa-chart-line"></i> Processamento nos Últimos 30 Dias</h5>
+        </div>
+        <div class="card-body">
+          <canvas id="historicoChart" style="height: 300px"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detalhes por Categoria -->
+  <div class="row mt-4">
+    <div class="col">
+      <div class="card">
+        <div class="card-header">
+          <h5><i class="fas fa-tags"></i> Distribuição por Categoria</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            {% for categoria, dados in stats_categoria.items() %}
+            <div class="col-md-2 mb-3">
+              <div class="text-center">
+                <h4
+                  class="{% if categoria == 'ELOGIO' %}text-success{% elif categoria == 'CRITICA' %}text-danger{% elif categoria == 'SUGESTAO' %}text-info{% elif categoria == 'DUVIDA' %}text-warning{% else %}text-secondary{% endif %}"
+                >
+                  {{ dados.total }}
+                </h4>
+                <p class="mb-1">{{ categoria }}</p>
+                <small class="text-muted">Conf: {{ "%.2f"|format(dados.confianca_media) }}</small>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Gráfico de histórico
+  const ctx = document.getElementById('historicoChart').getContext('2d');
+  const historicoChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+          labels: {{ historico_datas | tojson }},
+          datasets: [{
+              label: 'Comentários Processados',
+              data: {{ historico_valores | tojson }},
+              borderColor: '#6c5ce7',
+              backgroundColor: 'rgba(108, 92, 231, 0.1)',
+              tension: 0.1
+          }]
+      },
+      options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+              y: {
+                  beginAtZero: true
+              }
+          }
+      }
+  });
+</script>
+{% endblock %}

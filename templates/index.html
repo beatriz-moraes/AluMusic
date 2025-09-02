@@ -1,0 +1,354 @@
+{% extends "base.html" %} {% block title %}AluMusic - Análise Inteligente de Feedbacks Musicais{%
+endblock %} {% block content %}
+<div class="container-fluid">
+  <!-- Hero Section -->
+  <div
+    class="row bg-gradient"
+    style="
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: black;
+      padding: 4rem 0;
+    "
+  >
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-8">
+          <h1 class="display-4 fw-bold mb-4"><i class="fas fa-music"></i> AluMusic</h1>
+          <p class="lead mb-4">
+            Sistema inteligente para análise de feedbacks musicais com processamento de linguagem
+            natural e inteligência artificial.
+          </p>
+          <p class="mb-4">
+            Transformamos milhares de comentários de ouvintes sobre artistas, álbuns, clipes e shows
+            em insights valiosos para o time de curadoria musical.
+          </p>
+          <div class="d-flex gap-3 flex-wrap">
+            <a href="/relatorio/semana" class="btn btn-light btn-lg">
+              <i class="fas fa-chart-bar"></i> Ver Relatório Público
+            </a>
+            {% if not session.user_id %}
+            <a href="/dashboard/login" class="btn btn-outline-light btn-lg">
+              <i class="fas fa-sign-in-alt"></i> Acessar Dashboard
+            </a>
+            {% else %}
+            <a href="/dashboard/" class="btn btn-outline-light btn-lg">
+              <i class="fas fa-tachometer-alt"></i> Ir para Dashboard
+            </a>
+            {% endif %}
+          </div>
+        </div>
+        <div class="col-lg-4 text-center">
+          <div class="p-4">
+            <i class="fas fa-brain fa-5x opacity-75"></i>
+            <h3 class="mt-3">IA + Música</h3>
+            <p>Análise automatizada com LLM</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Funcionalidades -->
+  <div class="container my-5">
+    <div class="row text-center mb-5">
+      <div class="col">
+        <h2 class="fw-bold">Funcionalidades Principais</h2>
+        <p class="text-muted">Tudo que você precisa para analisar feedbacks musicais</p>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Classificação Automática -->
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+          <div class="card-body text-center">
+            <div class="mb-3">
+              <i class="fas fa-tags fa-3x text-primary"></i>
+            </div>
+            <h5 class="card-title">Classificação Automática</h5>
+            <p class="card-text">
+              Comentários são automaticamente classificados em categorias:
+              <span class="badge bg-success">ELOGIO</span>,
+              <span class="badge bg-danger">CRÍTICA</span>,
+              <span class="badge bg-info">SUGESTÃO</span>,
+              <span class="badge bg-warning text-dark">DÚVIDA</span>,
+              <span class="badge bg-secondary">SPAM</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tags Funcionais -->
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+          <div class="card-body text-center">
+            <div class="mb-3">
+              <i class="fas fa-hashtag fa-3x text-primary"></i>
+            </div>
+            <h5 class="card-title">Tags Funcionais</h5>
+            <p class="card-text">
+              Extração automática de tags sobre aspectos específicos como
+              <code>feat_autotune</code>, <code>clip_narrativa</code>, <code>show_duração</code> e
+              muito mais.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Relatórios em Tempo Real -->
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+          <div class="card-body text-center">
+            <div class="mb-3">
+              <i class="fas fa-chart-line fa-3x text-primary"></i>
+            </div>
+            <h5 class="card-title">Relatórios em Tempo Real</h5>
+            <p class="card-text">
+              5 gráficos principais atualizados automaticamente com insights sobre tendências,
+              popularidade e sentimentos do público.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard Privado -->
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+          <div class="card-body text-center">
+            <div class="mb-3">
+              <i class="fas fa-tachometer-alt fa-3x text-primary"></i>
+            </div>
+            <h5 class="card-title">Dashboard Privado</h5>
+            <p class="card-text">
+              Interface completa para a equipe de curadoria buscar, filtrar e exportar dados dos
+              comentários processados.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sistema de Avaliação -->
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+          <div class="card-body text-center">
+            <div class="mb-3">
+              <i class="fas fa-check-circle fa-3x text-primary"></i>
+            </div>
+            <h5 class="card-title">Avaliação de Qualidade</h5>
+            <p class="card-text">
+              Sistema de métricas e evals para monitorar a precisão do modelo de classificação e
+              garantir alta qualidade dos insights.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Insights Q&A -->
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+          <div class="card-body text-center">
+            <div class="mb-3">
+              <i class="fas fa-question-circle fa-3x text-primary"></i>
+            </div>
+            <h5 class="card-title">Insights Q&A</h5>
+            <p class="card-text">
+              Faça perguntas em linguagem natural sobre as tendências das últimas semanas e receba
+              respostas inteligentes baseadas nos dados.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Documentation -->
+  <div class="bg-light py-5">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-8 mx-auto text-center">
+          <h2 class="fw-bold mb-4">API Endpoints Principais</h2>
+          <p class="text-muted mb-5">Integre facilmente com nossos endpoints RESTful</p>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">
+              <h5 class="mb-0">
+                <span class="badge bg-success">POST</span>
+                /api/comentarios
+              </h5>
+            </div>
+            <div class="card-body">
+              <p><strong>Função:</strong> Ingestão e classificação de comentários</p>
+              <p><strong>Autenticação:</strong> JWT Token obrigatório</p>
+              <p><strong>Suporte:</strong> Comentário individual ou lote (até 100)</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">
+              <h5 class="mb-0">
+                <span class="badge bg-primary">GET</span>
+                /relatorio/semana
+              </h5>
+            </div>
+            <div class="card-body">
+              <p><strong>Função:</strong> Relatório público em tempo real</p>
+              <p><strong>Autenticação:</strong> Não requerida</p>
+              <p><strong>Formato:</strong> HTML ou JSON</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">
+              <h5 class="mb-0">
+                <span class="badge bg-warning text-dark">POST</span>
+                /insights/perguntar
+              </h5>
+            </div>
+            <div class="card-body">
+              <p><strong>Função:</strong> Q&A sobre insights das últimas semanas</p>
+              <p><strong>Autenticação:</strong> JWT Token obrigatório</p>
+              <p><strong>Limite:</strong> Perguntas até 500 caracteres</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">
+              <h5 class="mb-0">
+                <span class="badge bg-success">POST</span>
+                /api/auth/login
+              </h5>
+            </div>
+            <div class="card-body">
+              <p><strong>Função:</strong> Autenticação de usuários</p>
+              <p><strong>Retorno:</strong> JWT Token para acesso à API</p>
+              <p><strong>Validade:</strong> 24 horas</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Estatísticas em Tempo Real -->
+  <div class="container my-5">
+    <div class="row text-center mb-4">
+      <div class="col">
+        <h2 class="fw-bold">Estatísticas em Tempo Real</h2>
+        <p class="text-muted">Dados atualizados automaticamente</p>
+      </div>
+    </div>
+
+    <div class="row g-4" id="estatisticas-container">
+      <div class="col-md-3">
+        <div class="card metric-card">
+          <div class="metric-value" id="total-comentarios">
+            <i class="fas fa-spinner fa-spin"></i>
+          </div>
+          <div class="metric-label">Total de Comentários</div>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="card metric-card">
+          <div class="metric-value" id="total-processados">
+            <i class="fas fa-spinner fa-spin"></i>
+          </div>
+          <div class="metric-label">Processados</div>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="card metric-card">
+          <div class="metric-value" id="comentarios-24h">
+            <i class="fas fa-spinner fa-spin"></i>
+          </div>
+          <div class="metric-label">Últimas 24h</div>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="card metric-card">
+          <div class="metric-value" id="confianca-media">
+            <i class="fas fa-spinner fa-spin"></i>
+          </div>
+          <div class="metric-label">Confiança Média</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Call to Action -->
+  <div class="bg-primary text-white py-5">
+    <div class="container text-center">
+      <h2 class="fw-bold mb-4">Pronto para começar?</h2>
+      <p class="lead mb-4">
+        Transforme seus feedbacks musicais em insights valiosos com inteligência artificial
+      </p>
+      <div class="d-flex justify-content-center gap-3 flex-wrap">
+        {% if not session.user_id %}
+        <a href="/dashboard/login" class="btn btn-light btn-lg">
+          <i class="fas fa-sign-in-alt"></i> Fazer Login
+        </a>
+        {% else %}
+        <a href="/dashboard/" class="btn btn-light btn-lg">
+          <i class="fas fa-tachometer-alt"></i> Acessar Dashboard
+        </a>
+        {% endif %}
+        <a href="/relatorio/semana" class="btn btn-outline-light btn-lg">
+          <i class="fas fa-chart-bar"></i> Ver Relatório
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script>
+  // Carregar estatísticas em tempo real
+  async function carregarEstatisticas() {
+    try {
+      const response = await fetch("/relatorio/metricas");
+      const data = await response.json();
+
+      if (data.metricas_gerais) {
+        const metricas = data.metricas_gerais;
+
+        document.getElementById("total-comentarios").textContent = formatNumber(
+          metricas.total_comentarios,
+        );
+        document.getElementById("total-processados").textContent = formatNumber(
+          metricas.total_processados,
+        );
+        document.getElementById("comentarios-24h").textContent = formatNumber(
+          metricas.comentarios_24h,
+        );
+        document.getElementById("confianca-media").textContent =
+          metricas.confianca_media.toFixed(3);
+      }
+    } catch (error) {
+      console.error("Erro ao carregar estatísticas:", error);
+
+      // Mostrar valores padrão em caso de erro
+      document.getElementById("total-comentarios").textContent = "---";
+      document.getElementById("total-processados").textContent = "---";
+      document.getElementById("comentarios-24h").textContent = "---";
+      document.getElementById("confianca-media").textContent = "---";
+    }
+  }
+
+  // Carregar ao inicializar a página
+  document.addEventListener("DOMContentLoaded", carregarEstatisticas);
+
+  // Atualizar a cada 30 segundos
+  setInterval(carregarEstatisticas, 30000);
+</script>
+{% endblock %}

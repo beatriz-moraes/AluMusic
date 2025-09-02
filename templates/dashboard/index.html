@@ -1,0 +1,539 @@
+{% extends "base.html" %} {% block title %}Dashboard - AluMusic{% endblock %} {% block content %}
+<div class="container-fluid my-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="fw-bold">
+            <i class="fas fa-tachometer-alt text-primary"></i>
+            Dashboard AluMusic
+          </h1>
+          <p class="text-muted mb-0">
+            Bem-vindo, <strong>{{ usuario }}</strong>
+            {% if is_admin %}
+            <span class="badge bg-warning text-dark"> <i class="fas fa-crown"></i> Admin </span>
+            {% endif %}
+          </p>
+        </div>
+        <div>
+          <div class="btn-group" role="group">
+            <a href="/dashboard/comentarios" class="btn btn-outline-primary">
+              <i class="fas fa-comments"></i> Comentários
+            </a>
+            <a href="/dashboard/historico" class="btn btn-outline-info">
+              <i class="fas fa-history"></i> Histórico
+            </a>
+            <a href="/dashboard/exportar" class="btn btn-outline-success">
+              <i class="fas fa-download"></i> Exportar
+            </a>
+            {% if is_admin %}
+            <a href="/dashboard/metricas" class="btn btn-outline-warning">
+              <i class="fas fa-chart-pie"></i> Métricas
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Métricas Rápidas -->
+  <div class="row mb-4" id="metricas-rapidas">
+    <div class="col-md-3">
+      <div class="card metric-card bg-primary text-white">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="metric-value" id="total-comentarios">
+                <i class="fas fa-spinner fa-spin"></i>
+              </div>
+              <div class="metric-label">Total de Comentários</div>
+            </div>
+            <i class="fas fa-comments fa-2x opacity-75"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card metric-card bg-success text-white">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="metric-value" id="total-processados">
+                <i class="fas fa-spinner fa-spin"></i>
+              </div>
+              <div class="metric-label">Processados</div>
+            </div>
+            <i class="fas fa-check-circle fa-2x opacity-75"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card metric-card bg-info text-white">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="metric-value" id="comentarios-hoje">
+                <i class="fas fa-spinner fa-spin"></i>
+              </div>
+              <div class="metric-label">Hoje</div>
+            </div>
+            <i class="fas fa-clock fa-2x opacity-75"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card metric-card bg-warning text-dark">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="metric-value" id="confianca-media">
+                <i class="fas fa-spinner fa-spin"></i>
+              </div>
+              <div class="metric-label">Confiança Média</div>
+            </div>
+            <i class="fas fa-bullseye fa-2x opacity-75"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ações Rápidas -->
+  <div class="row mb-4">
+    <div class="col">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="fas fa-bolt"></i>
+            Ações Rápidas
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="d-grid">
+                <a href="/dashboard/comentarios" class="btn btn-outline-primary btn-lg">
+                  <i class="fas fa-search"></i>
+                  <div class="mt-2">
+                    <strong>Buscar Comentários</strong>
+                    <br /><small>Filtros avançados e busca por texto</small>
+                  </div>
+                </a>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="d-grid">
+                <a href="/dashboard/exportar" class="btn btn-outline-success btn-lg">
+                  <i class="fas fa-file-export"></i>
+                  <div class="mt-2">
+                    <strong>Exportar Dados</strong>
+                    <br /><small>CSV, JSON com filtros customizados</small>
+                  </div>
+                </a>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="d-grid">
+                <button class="btn btn-outline-info btn-lg" onclick="abrirModalInsight()">
+                  <i class="fas fa-question-circle"></i>
+                  <div class="mt-2">
+                    <strong>Fazer Pergunta</strong>
+                    <br /><small>Insights com IA sobre tendências</small>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gráficos do Dashboard -->
+  <div class="row mb-4">
+    <!-- Distribuição por Categoria -->
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="fas fa-pie-chart"></i>
+            Distribuição por Categoria (7 dias)
+          </h5>
+        </div>
+        <div class="card-body">
+          <canvas id="chartCategorias" width="400" height="300"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comentários por Dia -->
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="fas fa-chart-line"></i>
+            Comentários por Dia (30 dias)
+          </h5>
+        </div>
+        <div class="card-body">
+          <canvas id="chartTendencia" width="400" height="300"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comentários Recentes -->
+  <div class="row">
+    <div class="col">
+      <div class="card">
+        <div class="card-header">
+          <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+              <i class="fas fa-comments"></i>
+              Comentários Recentes
+            </h5>
+            <a href="/dashboard/comentarios" class="btn btn-sm btn-outline-primary"> Ver Todos </a>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="comentarios-recentes">
+            <div class="text-center">
+              <i class="fas fa-spinner fa-spin fa-2x text-muted"></i>
+              <p class="text-muted mt-2">Carregando comentários recentes...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal para Insights -->
+<div class="modal fade" id="modalInsight" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="fas fa-brain text-primary"></i>
+          Perguntar para IA
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="formInsight">
+          <div class="mb-3">
+            <label for="pergunta" class="form-label">Sua pergunta:</label>
+            <textarea
+              class="form-control"
+              id="pergunta"
+              rows="3"
+              placeholder="Ex: Quais foram as principais tendências nas últimas semanas?"
+              maxlength="500"
+              required
+            ></textarea>
+            <div class="form-text">Máximo 500 caracteres. <span id="charCount">0/500</span></div>
+          </div>
+
+          <div class="mb-3">
+            <div class="alert alert-info">
+              <i class="fas fa-info-circle"></i>
+              <strong>Dica:</strong> Faça perguntas específicas sobre tendências, artistas, críticas
+              ou sugestões das últimas 8 semanas.
+            </div>
+          </div>
+
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary" id="btnPergunta">
+              <i class="fas fa-paper-plane"></i>
+              Enviar Pergunta
+            </button>
+          </div>
+        </form>
+
+        <div id="respostaInsight" style="display: none">
+          <hr />
+          <h6><i class="fas fa-robot text-success"></i> Resposta da IA:</h6>
+          <div id="textoResposta" class="alert alert-success"></div>
+          <div id="fontesResposta" class="small text-muted"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script>
+  let chartCategorias, chartTendencia;
+
+  // Carregar dados do dashboard
+  async function carregarDashboard() {
+    try {
+      // Carregar métricas rápidas
+      const responseMetricas = await fetch("/relatorio/metricas");
+      const dataMetricas = await responseMetricas.json();
+
+      if (dataMetricas.metricas_gerais) {
+        const metricas = dataMetricas.metricas_gerais;
+        document.getElementById("total-comentarios").textContent = formatNumber(
+          metricas.total_comentarios,
+        );
+        document.getElementById("total-processados").textContent = formatNumber(
+          metricas.total_processados,
+        );
+        document.getElementById("comentarios-hoje").textContent = formatNumber(
+          metricas.comentarios_24h,
+        );
+        document.getElementById("confianca-media").textContent =
+          metricas.confianca_media.toFixed(3);
+      }
+
+      // Carregar dados para gráficos
+      const responseHistorico = await fetch("/dashboard/api/historico");
+      const dataHistorico = await responseHistorico.json();
+
+      if (dataHistorico.comentarios_por_dia) {
+        criarGraficoTendencia(dataHistorico.comentarios_por_dia);
+      }
+
+      if (dataHistorico.confianca_por_categoria) {
+        criarGraficoCategorias(dataHistorico.confianca_por_categoria);
+      }
+
+      // Carregar comentários recentes
+      const responseComentarios = await fetch("/dashboard/api/comentarios?por_pagina=5");
+      const dataComentarios = await responseComentarios.json();
+
+      if (dataComentarios.comentarios) {
+        mostrarComentariosRecentes(dataComentarios.comentarios);
+      }
+    } catch (error) {
+      console.error("Erro ao carregar dashboard:", error);
+      showError("metricas-rapidas", "Erro ao carregar dados do dashboard");
+    }
+  }
+
+  function criarGraficoCategorias(dados) {
+    const ctx = document.getElementById("chartCategorias").getContext("2d");
+
+    const labels = dados.map((d) => d.categoria);
+    const valores = dados.map((d) => d.total);
+    const cores = ["#28a745", "#dc3545", "#17a2b8", "#ffc107", "#6c757d"];
+
+    chartCategorias = new Chart(ctx, {
+      type: "doughnut",
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            data: valores,
+            backgroundColor: cores,
+            borderWidth: 2,
+            borderColor: "#ffffff",
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: "bottom",
+          },
+        },
+      },
+    });
+  }
+
+  function criarGraficoTendencia(dados) {
+    const ctx = document.getElementById("chartTendencia").getContext("2d");
+
+    const labels = dados.map((d) => moment(d.data).format("DD/MM"));
+    const valores = dados.map((d) => d.total);
+
+    chartTendencia = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: "Comentários",
+            data: valores,
+            borderColor: "#6c5ce7",
+            backgroundColor: "rgba(108, 92, 231, 0.1)",
+            fill: true,
+            tension: 0.4,
+            borderWidth: 3,
+            pointBackgroundColor: "#6c5ce7",
+            pointBorderColor: "#ffffff",
+            pointBorderWidth: 2,
+            pointRadius: 4,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: false,
+          },
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              precision: 0,
+            },
+          },
+        },
+      },
+    });
+  }
+
+  function mostrarComentariosRecentes(comentarios) {
+    const container = document.getElementById("comentarios-recentes");
+
+    if (comentarios.length === 0) {
+      container.innerHTML =
+        '<div class="text-muted text-center">Nenhum comentário encontrado.</div>';
+      return;
+    }
+
+    const html = comentarios
+      .map((comentario) => {
+        const badgeClass =
+          {
+            ELOGIO: "success",
+            CRÍTICA: "danger",
+            SUGESTÃO: "info",
+            DÚVIDA: "warning text-dark",
+            SPAM: "secondary",
+          }[comentario.categoria] || "secondary";
+
+        return `
+                <div class="border-start border-primary border-3 ps-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge bg-${badgeClass}">${comentario.categoria}</span>
+                        <small class="text-muted">${moment(comentario.created_at).fromNow()}</small>
+                    </div>
+                    <p class="mb-1">${
+                      comentario.texto.length > 150
+                        ? comentario.texto.substring(0, 150) + "..."
+                        : comentario.texto
+                    }</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            ${
+                              comentario.artista
+                                ? `<small class="text-muted"><i class="fas fa-user"></i> ${comentario.artista}</small>`
+                                : ""
+                            }
+                            ${
+                              comentario.confianca
+                                ? `<small class="text-muted ms-2"><i class="fas fa-percentage"></i> ${(
+                                    comentario.confianca * 100
+                                  ).toFixed(1)}%</small>`
+                                : ""
+                            }
+                        </div>
+                        <a href="/dashboard/comentarios?busca=${encodeURIComponent(
+                          comentario.texto.substring(0, 20),
+                        )}" class="btn btn-sm btn-outline-primary">Ver Detalhes</a>
+                    </div>
+                </div>
+            `;
+      })
+      .join("");
+
+    container.innerHTML = html;
+  }
+
+  // Modal de Insight
+  function abrirModalInsight() {
+    const modal = new bootstrap.Modal(document.getElementById("modalInsight"));
+    modal.show();
+
+    // Reset do form
+    document.getElementById("formInsight").reset();
+    document.getElementById("respostaInsight").style.display = "none";
+    document.getElementById("charCount").textContent = "0/500";
+  }
+
+  // Contador de caracteres
+  document.getElementById("pergunta").addEventListener("input", function () {
+    const count = this.value.length;
+    document.getElementById("charCount").textContent = `${count}/500`;
+  });
+
+  // Enviar pergunta para IA
+  document.getElementById("formInsight").addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const pergunta = document.getElementById("pergunta").value.trim();
+    const btnPergunta = document.getElementById("btnPergunta");
+    const respostaDiv = document.getElementById("respostaInsight");
+
+    if (!pergunta) return;
+
+    // Loading state
+    btnPergunta.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processando...';
+    btnPergunta.disabled = true;
+    respostaDiv.style.display = "none";
+
+    try {
+      const response = await fetch("/insights/perguntar", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ pergunta: pergunta }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        // Mostrar resposta
+        document.getElementById("textoResposta").textContent = data.resposta;
+
+        if (data.semanas_fonte && data.semanas_fonte.length > 0) {
+          document.getElementById(
+            "fontesResposta",
+          ).innerHTML = `<i class="fas fa-info-circle"></i> Baseado nos resumos das semanas: ${data.semanas_fonte.join(
+            ", ",
+          )}`;
+        } else {
+          document.getElementById("fontesResposta").innerHTML =
+            '<i class="fas fa-info-circle"></i> Resposta baseada nos dados disponíveis';
+        }
+
+        respostaDiv.style.display = "block";
+      } else {
+        alert("Erro: " + (data.erro || "Não foi possível processar sua pergunta"));
+      }
+    } catch (error) {
+      console.error("Erro ao enviar pergunta:", error);
+      alert("Erro de conexão. Tente novamente.");
+    } finally {
+      // Reset button
+      btnPergunta.innerHTML = '<i class="fas fa-paper-plane"></i> Enviar Pergunta';
+      btnPergunta.disabled = false;
+    }
+  });
+
+  // Inicializar quando carregar a página
+  document.addEventListener("DOMContentLoaded", function () {
+    carregarDashboard();
+
+    // Auto-refresh a cada 30 segundos
+    setInterval(carregarDashboard, 30000);
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,369 @@
+{% extends "base.html" %} {% block title %}Relatório Semanal - AluMusic{% endblock %} {% block
+content %}
+<div class="container my-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="fw-bold">
+            <i class="fas fa-chart-line text-primary"></i>
+            Relatório Semanal de Feedbacks
+          </h1>
+          <p class="text-muted mb-0">{{ dados.periodo if dados else 'Carregando período...' }}</p>
+        </div>
+        <div>
+          <div class="btn-group" role="group">
+            <a href="/relatorio/semana?formato=html" class="btn btn-outline-primary active">
+              <i class="fas fa-eye"></i> HTML
+            </a>
+            <a href="/relatorio/semana?formato=json" class="btn btn-outline-primary">
+              <i class="fas fa-code"></i> JSON
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Informações de Cache -->
+  <div class="row mb-4">
+    <div class="col">
+      <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i>
+        <strong>Atualização Automática:</strong>
+        Os dados são atualizados automaticamente a cada 60 segundos.
+        <small class="d-block mt-1"> Última atualização: {{ timestamp }} </small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gráficos -->
+  {% if graficos %}
+  <div class="row g-4">
+    <!-- Gráfico 1: Categorias por Artista -->
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="fas fa-users"></i>
+            1. Top Artistas - Distribuição por Categoria
+          </h5>
+        </div>
+        <div class="card-body">
+          {% if graficos.categorias_artista %}
+          <div class="text-center">
+            <img
+              src="{{ graficos.categorias_artista }}"
+              alt="Categorias por Artista"
+              class="img-fluid"
+            />
+          </div>
+          <div class="mt-3">
+            <p class="text-muted">
+              <i class="fas fa-lightbulb"></i>
+              <strong>Insight:</strong> Este gráfico mostra os 10 artistas com mais comentários e a
+              distribuição de categorias (elogios, críticas, sugestões, etc.) para cada um.
+            </p>
+          </div>
+          {% else %}
+          <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            Sem dados suficientes para gerar o gráfico de categorias por artista.
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Gráfico 2: Evolução de Críticas -->
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="fas fa-chart-line"></i>
+            2. Evolução de Críticas - Últimos 7 Dias
+          </h5>
+        </div>
+        <div class="card-body">
+          {% if graficos.evolucao_criticas %}
+          <div class="text-center">
+            <img
+              src="{{ graficos.evolucao_criticas }}"
+              alt="Evolução de Críticas"
+              class="img-fluid"
+            />
+          </div>
+          <div class="mt-3">
+            <p class="text-muted">
+              <i class="fas fa-lightbulb"></i>
+              <strong>Insight:</strong> Acompanhe a tendência de comentários negativos ao longo da
+              semana. Picos podem indicar lançamentos controversos ou problemas específicos.
+            </p>
+          </div>
+          {% else %}
+          <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            Sem dados suficientes para mostrar a evolução de críticas.
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Gráfico 3: Tags Mais Citadas -->
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="fas fa-hashtag"></i>
+            3. Top Tags Funcionais - Últimas 48 Horas
+          </h5>
+        </div>
+        <div class="card-body">
+          {% if graficos.tags_recentes %}
+          <div class="text-center">
+            <img src="{{ graficos.tags_recentes }}" alt="Tags Mais Citadas" class="img-fluid" />
+          </div>
+          <div class="mt-3">
+            <p class="text-muted">
+              <i class="fas fa-lightbulb"></i>
+              <strong>Insight:</strong> Tags funcionais mais mencionadas recentemente. Identifica
+              aspectos específicos que estão gerando mais discussão no público.
+            </p>
+          </div>
+          {% else %}
+          <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            Sem tags funcionais suficientes nas últimas 48 horas.
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Gráfico 4: Distribuição de Categorias -->
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="fas fa-pie-chart"></i>
+            4. Distribuição Geral de Categorias
+          </h5>
+        </div>
+        <div class="card-body">
+          {% if graficos.distribuicao_categorias %}
+          <div class="text-center">
+            <img
+              src="{{ graficos.distribuicao_categorias }}"
+              alt="Distribuição de Categorias"
+              class="img-fluid"
+            />
+          </div>
+          <div class="mt-3">
+            <p class="text-muted small">
+              <i class="fas fa-lightbulb"></i>
+              <strong>Insight:</strong> Visão geral do sentimento dos comentários na última semana.
+            </p>
+          </div>
+          {% else %}
+          <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            Sem dados para distribuição de categorias.
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Gráfico 5: Confiança por Categoria -->
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="fas fa-check-circle"></i>
+            5. Nível de Confiança por Categoria
+          </h5>
+        </div>
+        <div class="card-body">
+          {% if graficos.confianca_categoria %}
+          <div class="text-center">
+            <img
+              src="{{ graficos.confianca_categoria }}"
+              alt="Confiança por Categoria"
+              class="img-fluid"
+            />
+          </div>
+          <div class="mt-3">
+            <p class="text-muted small">
+              <i class="fas fa-lightbulb"></i>
+              <strong>Insight:</strong> Qualidade das classificações automáticas por categoria.
+            </p>
+            <div class="mt-2">
+              <small>
+                <span class="badge bg-success">≥0.8 Excelente</span>
+                <span class="badge bg-warning text-dark">≥0.6 Bom</span>
+                <span class="badge bg-danger">&lt;0.6 Baixo</span>
+              </small>
+            </div>
+          </div>
+          {% else %}
+          <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            Sem dados de confiança disponíveis.
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+  <!-- Estado de Carregamento/Erro -->
+  <div class="row">
+    <div class="col">
+      <div class="alert alert-warning">
+        <h4><i class="fas fa-exclamation-triangle"></i> Dados Indisponíveis</h4>
+        <p>Não foi possível carregar os gráficos neste momento. Isso pode acontecer quando:</p>
+        <ul>
+          <li>Não há comentários suficientes processados ainda</li>
+          <li>O sistema está processando novos dados</li>
+          <li>Houve um erro temporário na geração dos gráficos</li>
+        </ul>
+        <p class="mb-0">
+          <a href="/relatorio/semana" class="btn btn-primary">
+            <i class="fas fa-refresh"></i> Tentar Novamente
+          </a>
+          <a href="/relatorio/semana?formato=json" class="btn btn-outline-primary">
+            <i class="fas fa-code"></i> Ver Dados Raw (JSON)
+          </a>
+        </p>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Informações Adicionais -->
+  <div class="row mt-5">
+    <div class="col">
+      <div class="card bg-light">
+        <div class="card-body">
+          <h5><i class="fas fa-info-circle text-info"></i> Sobre Este Relatório</h5>
+          <div class="row">
+            <div class="col-md-6">
+              <h6>Dados Incluídos:</h6>
+              <ul class="list-unstyled">
+                <li><i class="fas fa-check text-success"></i> Comentários dos últimos 7 dias</li>
+                <li><i class="fas fa-check text-success"></i> Classificação por IA</li>
+                <li><i class="fas fa-check text-success"></i> Tags funcionais extraídas</li>
+                <li><i class="fas fa-check text-success"></i> Análise de sentimentos</li>
+              </ul>
+            </div>
+            <div class="col-md-6">
+              <h6>Atualização:</h6>
+              <ul class="list-unstyled">
+                <li><i class="fas fa-clock text-primary"></i> Automática a cada 60 segundos</li>
+                <li><i class="fas fa-globe text-primary"></i> Acesso público (sem login)</li>
+                <li><i class="fas fa-download text-primary"></i> Disponível em HTML e JSON</li>
+                <li><i class="fas fa-mobile-alt text-primary"></i> Responsivo para mobile</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <h6>Categorias de Classificação:</h6>
+            <div class="d-flex flex-wrap gap-2">
+              <span class="badge bg-success fs-6">ELOGIO</span>
+              <span class="badge bg-danger fs-6">CRÍTICA</span>
+              <span class="badge bg-info fs-6">SUGESTÃO</span>
+              <span class="badge bg-warning text-dark fs-6">DÚVIDA</span>
+              <span class="badge bg-secondary fs-6">SPAM</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="row mt-4">
+    <div class="col text-center">
+      <div class="d-flex justify-content-center gap-3 flex-wrap">
+        <a href="/" class="btn btn-outline-primary">
+          <i class="fas fa-home"></i> Voltar ao Início
+        </a>
+        {% if session.user_id %}
+        <a href="/dashboard/" class="btn btn-primary">
+          <i class="fas fa-tachometer-alt"></i> Acessar Dashboard
+        </a>
+        {% else %}
+        <a href="/dashboard/login" class="btn btn-success">
+          <i class="fas fa-sign-in-alt"></i> Fazer Login
+        </a>
+        {% endif %}
+        <a href="/relatorio/metricas" class="btn btn-outline-info">
+          <i class="fas fa-chart-bar"></i> Ver Métricas do Sistema
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script>
+  // Auto-refresh da página a cada 60 segundos
+  let autoRefresh = true;
+  let refreshInterval;
+
+  function iniciarAutoRefresh() {
+    if (autoRefresh) {
+      refreshInterval = setInterval(() => {
+        if (document.visibilityState === "visible") {
+          location.reload();
+        }
+      }, 60000); // 60 segundos
+    }
+  }
+
+  function pararAutoRefresh() {
+    if (refreshInterval) {
+      clearInterval(refreshInterval);
+      refreshInterval = null;
+    }
+  }
+
+  // Controle de visibilidade da página
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      pararAutoRefresh();
+    } else {
+      iniciarAutoRefresh();
+    }
+  });
+
+  // Iniciar quando a página carregar
+  document.addEventListener("DOMContentLoaded", () => {
+    iniciarAutoRefresh();
+
+    // Mostrar indicador de auto-refresh
+    const alertElement = document.querySelector(".alert-info");
+    if (alertElement) {
+      const countdownElement = document.createElement("span");
+      countdownElement.className = "badge bg-primary ms-2";
+      countdownElement.id = "countdown";
+      alertElement.appendChild(countdownElement);
+
+      let countdown = 60;
+      setInterval(() => {
+        if (document.visibilityState === "visible" && autoRefresh) {
+          countdown--;
+          countdownElement.textContent = `${countdown}s para próxima atualização`;
+
+          if (countdown <= 0) {
+            countdown = 60;
+          }
+        }
+      }, 1000);
+    }
+  });
+</script>
+{% endblock %}
